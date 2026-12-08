@@ -107,6 +107,12 @@ h3 { font-family: var(--font-heading); }
   border-radius: 0.75rem;
 }
 
+.leaflet-container.reef-map { background: #b3cedf; }
+.reef-map-land { fill: #eef1e8; }
+
+html.dark .leaflet-container.reef-map { background: #101f2e; }
+html.dark .reef-map-land { fill: #33424d; }
+
 /* ── Scrollbar ───────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--d3); }

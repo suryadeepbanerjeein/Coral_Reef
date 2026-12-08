@@ -9,9 +9,14 @@
  * After that the user has full control — no further auto-centering.
  */
 
-import React, { useMemo, useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
+import { MapContainer, GeoJSON, Pane, ZoomControl, CircleMarker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import landUrl from '../data/reef-land.geojson?url';
+
+const LAND_STYLE = { className: 'reef-map-land', stroke: false, fillOpacity: 1 };
+const LAND_ATTRIBUTION = '<a href="https://www.naturalearthdata.com/">Natural Earth</a>';
+const WORLD_BOUNDS = [[-85, -180], [85, 180]];
 
 const getBleachColor = b =>
   b == null ? '#94a3b8' : b > 10 ? '#e74c3c' : b > 0 ? '#f39c12' : '#2ecc71';
@@ -119,6 +124,27 @@ export function ReefMap({
   location     = null,
   locationStatus = 'detecting',
 }) {
+  const [land, setLand] = useState(null);
+  const [landUnavailable, setLandUnavailable] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(landUrl, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load reef map coastlines');
+        return response.json();
+      })
+      .then(data => {
+        if (!controller.signal.aborted) setLand(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLandUnavailable(true);
+      });
+
+    return () => controller.abort();
+  }, []);
+
   const sample = useMemo(() => {
     if (!points.length) return [];
     const step = Math.max(1, Math.floor(points.length / 8000));
@@ -132,9 +158,14 @@ export function ReefMap({
          style={{ height: 500, borderColor: 'var(--bd)', background: 'var(--d2)' }}>
 
       {/* Top-left label */}
-      <div className="absolute top-4 left-4 z-[1000] rounded-lg px-3 py-1.5 text-sm text-[#00b4d8] font-medium border"
-           style={{ background: 'var(--d2)', borderColor: 'var(--bd)' }}>
+      <div className="absolute top-3 left-3 z-[1000] max-w-[calc(100%_-_4.25rem)] rounded-lg px-3 py-1.5 text-sm font-medium border pointer-events-none"
+           style={{ background: 'var(--d2)', borderColor: 'var(--bd)', color: 'var(--tx1)' }}>
         🗺️ Global Reef Survey Sites · {sample.length.toLocaleString()} plotted
+        {landUnavailable && (
+          <span role="status" className="block text-xs" style={{ color: 'var(--tx2)' }}>
+            Coastlines unavailable. Survey markers are still visible.
+          </span>
+        )}
       </div>
 
       {loading ? (
@@ -143,16 +174,19 @@ export function ReefMap({
           <p className="text-[#00b4d8] animate-pulse">Loading map data…</p>
         </div>
       ) : (
-        <MapContainer center={[10, 20]} zoom={2} minZoom={1} style={{ height: '100%', width: '100%' }}>
+        <MapContainer className="reef-map" center={[10, 20]} zoom={2} minZoom={1} maxZoom={18}
+          maxBounds={WORLD_BOUNDS} maxBoundsViscosity={1} zoomControl={false}>
           <CanvasRenderer />
+          <ZoomControl position="topright" />
 
           {/* Auto-fit bounds when location first arrives */}
           <LocationBoundsController location={location} />
 
-          <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://carto.com">CARTO</a>'
-          />
+          {land && (
+            <Pane name="reef-basemap" style={{ zIndex: 350, pointerEvents: 'none' }}>
+              <GeoJSON data={land} style={LAND_STYLE} interactive={false} attribution={LAND_ATTRIBUTION} />
+            </Pane>
+          )}
 
           {/* ── 1. Historical CSV point cloud ─────────────────────────── */}
           {sample.map((pt, i) => (

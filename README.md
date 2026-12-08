@@ -77,6 +77,7 @@ The project combines **historical environmental datasets**, **live NOAA satellit
 
 - NOAA ERDDAP
 - Historical Coral Reef Dataset
+- [Natural Earth 1:50m land polygons](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_land.geojson), simplified and bundled with the dashboard for the reef map
 - Supabase
 - OpenRouter API
 - IP Geolocation APIs
