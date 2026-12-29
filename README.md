@@ -4,6 +4,14 @@ An interactive full-stack dashboard for exploring historical coral reef bleachin
 
 The project combines **historical environmental datasets**, **live NOAA satellite data**, **interactive visualizations**, and an **ML-powered prediction system** to make coral reef health data easier to explore and understand.
 
+<div align="center">
+  <br>
+  <a href="https://docs.suryadeepbanerjee.in/coralreef">
+    <img src="https://img.shields.io/badge/Read%20Complete%20Documentation-D1A920?style=for-the-badge&labelColor=0A0A0C&logo=readthedocs&logoColor=D1A920" alt="Read complete documentation">
+  </a>
+  <br><br>
+</div>
+
 ## ✨ Features
 
 - 📊 **Interactive Data Visualizations** — Explore historical coral bleaching trends across years, countries, and ocean regions.
