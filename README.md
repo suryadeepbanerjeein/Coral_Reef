@@ -6,7 +6,7 @@ The project combines **historical environmental datasets**, **live NOAA satellit
 
 <div align="center">
   <br>
-  <a href="https://docs.suryadeepbanerjee.in/coralreef">
+  <a href="https://docs.suryadeepbanerjee.in/coral-reef">
     <img src="https://img.shields.io/badge/Read%20Complete%20Documentation-D1A920?style=for-the-badge&labelColor=0A0A0C&logo=readthedocs&logoColor=D1A920" alt="Read complete documentation">
   </a>
   <br><br>
